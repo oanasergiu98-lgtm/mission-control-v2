@@ -1,15 +1,16 @@
 # CONTEXT_INDEX.txt — mission-control-v2
 Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 ------------------------------------------------------------
-- README.md (70 linii)
-- STATE.md (14 linii)
-- pyproject.toml (39 linii)
-- start_mission_control.bat (11 linii)
+- README.md (71 linii)
+- STATE.md (13 linii)
+- pyproject.toml (43 linii)
+- start_mission_control.bat (12 linii)
 - .pytest_cache/README.md (9 linii)
 - ai_router/__init__.py (22 linii)
 - ai_router/base.py (18 linii) | class AIProviderProtocol (is_configured, stream)
 - ai_router/gemini_provider.py (120 linii) | class GeminiProvider (__init__, resolve_model, is_configured, _require_ready, _build_contents, _build_config)
 - ai_router/grok_provider.py (105 linii) | class GrokProvider (__init__, resolve_model, is_configured, _require_ready, _build_messages)
+- ai_router/orchestrator.py (147 linii) | class ExecutionMode; def _build_engineer_system()
 - ai_router/router.py (106 linii) | class AIRouter (__init__, from_settings, resolve_provider, is_request_configured); def _parse_provider()
 - ai_router/types.py (51 linii) | class AIConfigError; class ProviderName; class TaskRole; class AIMessage; class AIRequest; class AIResponse
 - ios-app/README_XCODE.md (68 linii)
@@ -34,8 +35,10 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - modules/stt/transcriber.py (48 linii)
 - orchestrator/__init__.py (4 linii)
 - orchestrator/auth.py (76 linii) | def _extract_bearer_token(); def _build_abort_handler(); class BearerTokenInterceptor (__init__)
-- orchestrator/config.py (75 linii) | class Settings; def get_settings()
+- orchestrator/config.py (96 linii) | class Settings; def save_env_settings(); def get_settings()
 - orchestrator/db.py (247 linii) | def now_ms(); class Database (__init__, _db)
+- orchestrator/db_chat.py (211 linii) | def _group_label(); def _parse_domain()
+- orchestrator/db_chat_seed.py (59 linii)
 - orchestrator/db_social.py (122 linii)
 - orchestrator/event_bus.py (120 linii) | def event_dict_to_proto(); def approval_dict_to_proto(); class EventBus (__init__)
 - orchestrator/queue.py (130 linii) | class TaskQueue (__init__, redis_connected)
@@ -58,3 +61,17 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - tests/test_pc_and_stt.py (98 linii)
 - tests/test_queue_and_stream.py (83 linii)
 - tests/test_social_and_inbox.py (112 linii) | def _settings_for(); def test_social_publishers_dry_run_and_missing_file(); def test_fanvue_pkce_oauth_url()
+- tests/test_web_gemini_ui.py (154 linii) | class _FakeGeminiModels; class _FakeGrokCompletions (__init__); def _parse_sse(); def _build_client(); def test_web_ui_auth_and_domains_and_settings(); def test_conversations_crud_and_three_mode_sse_streaming(); def test_missing_api_keys_return_clean_sse_error_and_telemetry_ok()
+- web_api/__init__.py (2 linii)
+- web_api/app.py (81 linii) | def create_web_app()
+- web_api/deps.py (42 linii) | class AppContainer; def get_container(); def _extract_token()
+- web_api/routes_chat.py (177 linii) | class ConversationCreatePayload; class ConversationRenamePayload; class ChatStreamPayload
+- web_api/routes_domains.py (115 linii) | class DomainCreatePayload; class DomainUpdatePayload; class SettingsUpdatePayload
+- web_api/routes_mission.py (85 linii) | class ApprovalResolvePayload
+- web_ui/js/api.js (80 linii)
+- web_ui/js/app.js (218 linii)
+- web_ui/js/chat.js (122 linii)
+- web_ui/js/mission.js (100 linii)
+- web_ui/js/settings.js (120 linii)
+- web_ui/js/sidebar.js (91 linii)
+- web_ui/js/ui_helpers.js (29 linii)

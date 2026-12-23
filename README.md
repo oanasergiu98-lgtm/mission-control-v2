@@ -9,6 +9,7 @@ Modular async **gRPC + Protocol Buffers** multi-agent orchestrator with **Redis*
 - `proto/` — `mission_control.proto` (`proto3`, `swift_prefix = "MC"`) + `generate.ps1`
 - `orchestrator/` — async gRPC server, auth interceptor, SQLite, Redis queue/pubsub, EventBus, worker, `test_client.py`
 - `ai_router/` — `GeminiProvider` (`google-genai`), `GrokProvider` (async OpenAI client), role-based `AIRouter`
+- `web_api/` & `web_ui/` — Google Gemini-style Web UI (Tailwind CSS, Dark/Light mode, **Domeniile mele**, SSE streaming, **3 moduri AI: Direct Gemini, Direct Grok, Gemini → Grok**, panou RTX/ComfyUI/Aprobări)
 - `modules/` — Phase 3 functional modules (`pc`, `stt`, `media`, `social`)
 - `ios-app/` — Native **SwiftUI (iOS 17+)** app (`@Observable`, `grpc-swift`, Keychain, Face ID) — see [ios-app/README_XCODE.md](ios-app/README_XCODE.md)
 - `tests/` — automated `pytest` suite (`fakeredis` + temp SQLite + in-process gRPC)

@@ -1,13 +1,12 @@
 # STATE.md — mission-control-v2
 
 - **Data:** 2026-12-23
-- **Status:** **COMPLET & LIVE** — Build iOS `.ipa` verde (`5.92 MB`), server gRPC pornit și verificat pe Tailscale (`100.119.182.46:50051`), `insta-pc-agent` intact.
+- **Status:** **COMPLET (Backend gRPC + Web UI stil Gemini + iOS SwiftUI stil Gemini)** (`insta-pc-agent` intact).
 - **Livrabile:**
-  - **Backend (Faza 1–3):** `proto/mission_control.proto` (16 RPC-uri), `orchestrator/` (`grpc.aio` pe `0.0.0.0:50051`, Bearer auth, SQLite WAL, Redis + fallback in-memory, `start_mission_control.bat`), `ai_router/` (`google-genai` + xAI Grok, zero model ID-uri hardcodate), `modules/` (`pc`, `stt`, `media`, `social`).
-  - **Client iOS (Faza 4):** 15 fișiere SwiftUI iOS 17+ (`@Observable`, `grpc-swift 1.24.2`, Keychain, Face ID, 5 tab-uri), `ios-app/project.yml`, `ios-app/Info.plist`, `Assets.xcassets`.
-  - **Build `.ipa` verificat:** Codemagic Build #2 (`f66d2a1`, Xcode 27.2, `mac_mini_m2`) — **11/11 pași verzi (`6m 47s`)**, artefact **`MissionControl-v2-unsigned.ipa` (`5.92 MB`)**.
+  - **Backend gRPC (`:50051`):** `proto/mission_control.proto` (16 RPC-uri), `orchestrator/`, `ai_router/` (`google-genai` + xAI Grok + `orchestrator.py` 3-moduri), `modules/` (`pc`, `stt`, `media`, `social`).
+  - **Web UI stil Google Gemini (`:8080`):** `web_api/` (FastAPI + SSE) + `web_ui/` (Tailwind CSS, `#131314` / `#1E1F20` + Light Mode, 3 domenii, istoric cronologic, `Gemini | Grok | Gemini → Grok`, acordeon, Markdown + Copy).
+  - **iOS SwiftUI stil Google Gemini (`ios-app/`):** `GeminiModels`, `GeminiWebClient` (SSE live peste Tailscale `:8080`), `ChatState` (`@Observable`), `GeminiRootView`, `GeminiSidebarView`, `GeminiMessageView` (Markdown + Copy + acordeon Gemini→Grok), `GeminiSettingsSheet` (modele, chei `.env`, system prompt per domeniu, Dark/Light), ATS în `Info.plist`.
 - **Verificat:**
-  - `pytest -q`: **29/29 trecute**, zero avertismente.
-  - Smoke test live: **`SMOKE_TEST_PASSED`** atât pe `127.0.0.1:50051`, cât și pe Tailscale **`100.119.182.46:50051`** (`RTX 2070 SUPER`, `comfy=True`, `sqlite=True`).
-  - `.env` și `*.ipa` sunt excluse de `.gitignore` (zero secrete în Git).
-- **Următorul pas:** Utilizatorul descarcă `MissionControl-v2-unsigned.ipa` din Codemagic în browser, îl instalează pe iPhone prin Sideloadly, adaugă cheile AI în `.env` (opțional) și se conectează la `100.119.182.46:50051` cu `GRPC_AUTH_TOKEN` din `.env`.
+  - `pytest -q`: **32/32 trecute**, zero avertismente.
+  - `FILES_OVER_250=0` pe toate fișierele `.py`, `.js` și `.swift`.
+- **Următorul pas:** Se finalizează Codemagic Build #3 pentru noul `MissionControl-v2-unsigned.ipa`, apoi reinstalare prin Sideloadly pe iPhone.

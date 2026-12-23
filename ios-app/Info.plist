@@ -36,5 +36,10 @@
     <string>Înregistrează comenzi vocale pentru dictare STT către orchestratorul de pe PC.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Permite conectarea directă gRPC către PC-ul tău prin rețeaua locală sau Tailscale.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
 </dict>
 </plist>
