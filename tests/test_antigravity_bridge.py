@@ -138,7 +138,7 @@ async def test_direct_gemini_routes_to_antigravity_and_slash_chat_stays_gemini(t
     assert ag_done["full_text"] == "Antigravity a executat comanda pe PC."
     sent_prompt = [b["prompt"][0]["text"] for u, b in fake_http.calls if u.endswith("/CreateConversation")][0]
     assert "foloseste LoRA portret" in sent_prompt
-    assert "Istoric conversație continuă" in sent_prompt
+    assert "Ultimele mesaje recente" in sent_prompt
 
     chat_events = [
         e

@@ -8,6 +8,7 @@ from typing import Any
 from ai_router.prompts import _build_antigravity_engineer_system, _build_engineer_system
 from ai_router.router import AIRouter
 from ai_router.types import AIConfigError, AIMessage, AIRequest, ProviderName
+from modules.chat_memory import format_memory_prompt
 
 
 class ExecutionMode(str, Enum):
@@ -53,19 +54,6 @@ async def _run_direct(
     }
 
 
-def _with_chat_memory(prompt: str, history: list[AIMessage], max_chars: int = 2400) -> str:
-    """Prepend rolling chat history so Antigravity keeps full context of one continuous thread."""
-    recent = [m for m in history[-8:] if m.content.strip()]
-    if not recent:
-        return prompt
-    lines = [
-        f"{'Antigravity' if m.role == 'assistant' else 'Utilizator'}: {m.content.strip()[:450]}"
-        for m in recent
-    ]
-    ctx = "\n".join(lines)[-max_chars:]
-    return f"[Istoric conversație continuă — păstrează contextul]\n{ctx}\n\n[Cererea nouă]\n{prompt}"
-
-
 async def _dispatch_antigravity(
     bridge: Any,
     *,
@@ -75,9 +63,10 @@ async def _dispatch_antigravity(
     provider_label: str,
     model_used: str,
     history: list[AIMessage] | None = None,
+    long_term_memory: str = "",
 ) -> AsyncIterator[dict[str, Any]]:
     final_text = ""
-    full_cmd = _with_chat_memory(optimized_prompt, history or [])
+    full_cmd = format_memory_prompt(optimized_prompt, long_term_memory, history or [])
     async for evt in bridge.stream_execute(title=title, prompt=full_cmd):
         if evt.get("type") == "bridge_done":
             final_text = str(evt.get("text") or "").strip()
@@ -107,12 +96,15 @@ async def stream_orchestrated(
     antigravity_bridge: Any | None = None,
     bridge_enabled: bool = False,
     bypass_bridge: bool = False,
+    long_term_memory: str = "",
 ) -> AsyncIterator[dict[str, Any]]:
     """Yield structured SSE events across AI chat and Antigravity PC bridge modes."""
     full_prompt = prompt.strip()
     if attachments_note.strip():
         full_prompt = f"{full_prompt}\n\n{attachments_note.strip()}"
     sys_prompt = domain_system_prompt.strip()
+    if long_term_memory.strip():
+        sys_prompt = f"{sys_prompt}\n\n[Memorie permanentă a conversației]\n{long_term_memory.strip()[:2200]}".strip()
     use_bridge = bool(not bypass_bridge and bridge_enabled and antigravity_bridge is not None and antigravity_bridge.configured)
     title = full_prompt[:60]
 
@@ -130,7 +122,7 @@ async def stream_orchestrated(
             async for evt in _dispatch_antigravity(
                 antigravity_bridge, title=clean[:60], optimized_prompt=clean,
                 mode=mode, provider_label="Antigravity (PC)", model_used=antigravity_bridge.model,
-                history=history,
+                history=history, long_term_memory=long_term_memory,
             ):
                 yield evt
             return
@@ -155,12 +147,13 @@ async def stream_orchestrated(
             return
 
         if mode in (ExecutionMode.DIRECT_GROK, ExecutionMode.GROK_TO_ANTIGRAVITY) and use_bridge:
-            if router.is_configured(ProviderName.GROK):
+            grok_probe = AIRequest(
+                prompt=full_prompt, provider=ProviderName.GROK, model_override=grok_model.strip(),
+                system_prompt=_build_antigravity_engineer_system(domain_name, sys_prompt), history=history[-6:],
+            )
+            if router.is_request_configured(grok_probe):
                 yield {"type": "status", "stage": "grok_engineer", "message": "Grok optimizează promptul pentru Antigravity..."}
-                g_resp = await router.generate(AIRequest(
-                    prompt=full_prompt, provider=ProviderName.GROK, model_override=grok_model.strip(),
-                    system_prompt=_build_antigravity_engineer_system(domain_name, sys_prompt), history=history[-6:],
-                ))
+                g_resp = await router.generate(grok_probe)
                 opt = g_resp.text.strip() or full_prompt
                 yield {"type": "optimized_prompt", "text": opt, "model": g_resp.model}
                 label, m_used = "Grok → Antigravity (PC)", f"{g_resp.model} → {antigravity_bridge.model}"
@@ -169,6 +162,7 @@ async def stream_orchestrated(
             async for evt in _dispatch_antigravity(
                 antigravity_bridge, title=title, optimized_prompt=opt,
                 mode=mode, provider_label=label, model_used=m_used, history=history,
+                long_term_memory=long_term_memory,
             ):
                 yield evt
             return

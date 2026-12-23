@@ -1,12 +1,14 @@
 # STATE.md — mission-control-v2
 
 - **Data:** 2026-12-23
-- **Status:** **COMPLET (Backend gRPC + Web UI stil Gemini + iOS SwiftUI stil Gemini)** (`insta-pc-agent` intact).
-- **Livrabile:**
-  - **Backend gRPC (`:50051`):** `proto/mission_control.proto` (16 RPC-uri), `orchestrator/`, `ai_router/` (`google-genai` + xAI Grok + `orchestrator.py` cu Antigravity PC Bridge), `modules/` (`pc`, `stt`, `media`, `social`, `antigravity_bridge.py`).
-  - **Web UI stil Google Gemini (`:8080`):** `web_api/` (FastAPI + SSE) + `web_ui/` (Tailwind CSS, `#131314` / `#1E1F20` + Light Mode, 3 domenii, istoric cronologic, `Gemini | Grok | 🚀 Gemini → Antigravity (PC)`, acordeon, Markdown + Copy, favicon Prismă 3D).
-  - **iOS SwiftUI stil Google Gemini (`ios-app/`):** `GeminiModels`, `GeminiWebClient` (SSE `:8080`), `ChatState`, `GeminiRootView`, `GeminiSidebarView`, `GeminiMessageView`, `GeminiSettingsSheet`, ATS fix (`INFOPLIST_FILE: Info.plist`), iconiță **Prismă 3D**, default host `100.119.182.46`.
+- **Status:** **COMPLET v2.1 (Backend gRPC/Web + Web UI Gemini-style + iOS SwiftUI)** (`insta-pc-agent` intact).
+- **Îmbunătățiri implementate:**
+  - **Corecții & Moduri AI (`ai_router/orchestrator.py`, `prompts.py`, `routes_chat.py`):** referință corectată spre `modules/media/comfy_worker.py`; selector pe 2 niveluri **💬 Chat** (`Gemini`, `Grok`, `Gemini → Grok` cu `bypass_bridge`) vs **🖥️ PC** (`Gemini → AG`, `Grok → AG`, `Direct AG`).
+  - **Setări Antigravity Bridge & ComfyUI (`routes_domains.py`, `settings.js`, `GeminiSettingsSheet.swift`):** toggle `antigravity_bridge_enabled`, `antigravity_model`, `comfyui_url` + indicator `PC Bridge ON/OFF`.
+  - **ComfyUI Studio + Galerie (`routes_comfy.py`, `mission_comfy.js`, `ComfyStudioView.swift`):** status live, preseturi (`Kiala Chroma`, `RealVisXL`, `Lustify`), aspect ratio, ReActor, galerie output + lightbox & „Trimite în Chat”.
+  - **Voice STT & Atașamente (`routes_chat.py`, `voice.js`, `GeminiInputBar.swift`):** microfon `MediaRecorder` → `/api/stt` pe Web; `PhotosPicker` + preview thumbnail pe iPhone & Web.
+  - **CRUD Domenii + Căutare + Export (`db_chat.py`, `domain_modal.js`, `DomainEditorSheet.swift`, `sidebar.js`):** creare/editare/ștergere Gem-uri, căutare conversații, export `.md`.
+  - **Panou Mission Control (`mission.js`, `mission_social.js`, `routes_mission.py`):** 4 tab-uri curate (`RTX & PC` cu auto-refresh 4s + alerte termice/VRAM + Lock PC, `ComfyUI Studio`, `Social & Aprobări` cu editor JSON + Postări + Inbox Reply All/editabil, `Servicii` diagnostic).
 - **Verificat:**
-  - `pytest -q`: **35/35 trecute**, `FILES_OVER_250=0` (`orchestrator.py`: 223 linii).
-  - **Live E2E (`direct_gemini`):** `gemini-4-helium` optimizează promptul → **Antigravity pe PC (`2b7ee112`) a verificat `C:\AI_Studio\ComfyUI` și `http://127.0.0.1:8188` live** și a răspuns în 29s (`HTTP 200`, `provider_label: "Gemini → Antigravity (PC)"`), cu fallback automat la `429`/`503`.
-- **Următorul pas:** Pod Antigravity actualizat cu **memorie continuă** (ultimele 8 mesaje injectate automat) + **auto-arhivare** sesiuni temporare PC (`UpdateConversation`, `archived: true`); `:8080` repornit. Notă: altă sesiune a lăsat modificări necomise (ex. `GeminiRootView.swift` 261 linii) — păstrate neatinse.
+  - `pytest -q`: **39/39 trecute** (cu `tests/test_web_upgrades.py`), `FILES_OVER_250=0`.
+- **Următorul pas:** Memorie permanentă pentru 10.000+ mesaje activă (`modules/chat_memory.py`, SQLite `conversation_memory` + backup append-only `data/chat_archive/<id>.jsonl`, `list_recent_messages` DESC, fallback determinist `429`) + `:8080` repornit cu `LS=True CSRF=True`. Modificările v2.1 din cealaltă sesiune sunt păstrate live.

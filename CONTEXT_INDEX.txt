@@ -2,7 +2,7 @@
 Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 ------------------------------------------------------------
 - README.md (71 linii)
-- STATE.md (13 linii)
+- STATE.md (15 linii)
 - pyproject.toml (43 linii)
 - start_mission_control.bat (12 linii)
 - .pytest_cache/README.md (9 linii)
@@ -10,7 +10,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ai_router/base.py (18 linii) | class AIProviderProtocol (is_configured, stream)
 - ai_router/gemini_provider.py (120 linii) | class GeminiProvider (__init__, resolve_model, is_configured, _require_ready, _build_contents, _build_config)
 - ai_router/grok_provider.py (105 linii) | class GrokProvider (__init__, resolve_model, is_configured, _require_ready, _build_messages)
-- ai_router/orchestrator.py (231 linii) | class ExecutionMode; def _with_chat_memory()
+- ai_router/orchestrator.py (225 linii) | class ExecutionMode
 - ai_router/prompts.py (39 linii) | def _build_engineer_system(); def _build_antigravity_engineer_system()
 - ai_router/router.py (106 linii) | class AIRouter (__init__, from_settings, resolve_provider, is_request_configured); def _parse_provider()
 - ai_router/types.py (51 linii) | class AIConfigError; class ProviderName; class TaskRole; class AIMessage; class AIRequest; class AIResponse
@@ -20,6 +20,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ios-app/MissionControlApp/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json (15 linii)
 - modules/__init__.py (2 linii)
 - modules/antigravity_bridge.py (189 linii) | class AntigravityBridge (__init__, configured, from_env, _headers, _url, read_last_reply)
+- modules/chat_memory.py (185 linii) | def append_archive_message(); def _deterministic_compact(); def format_memory_prompt()
 - modules/media/__init__.py (2 linii)
 - modules/media/comfy_worker.py (172 linii) | def _aspect_dims(); def _safe_json(); def get_comfy_live_status(); def _attach_reactor(); def build_kiala_chroma_graph(); def build_sdxl_graph()
 - modules/pc/__init__.py (2 linii)
@@ -60,6 +61,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - tests/test_antigravity_bridge.py (160 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
 - tests/test_approvals.py (112 linii)
 - tests/test_auth_and_ping.py (39 linii)
+- tests/test_chat_memory.py (94 linii) | class _FakeSummaryModels; class _FailingModels
 - tests/test_comfy_media.py (46 linii) | def test_build_kiala_chroma_graph_with_and_without_reactor(); def test_build_sdxl_graph(); def test_get_comfy_live_status_mocked()
 - tests/test_ios_app_structure.py (117 linii) | def _extract_proto_rpcs(); def _strip_strings_and_comments(); def test_ios_expected_files_exist(); def test_swift_files_modular_and_balanced(); def test_ios_security_and_observable_markers(); def test_grpc_mapping_and_transport_contract(); def test_info_plist_and_cloud_build_workflow(); def test_ios_has_no_hardcoded_legacy_model_ids()
 - tests/test_pc_and_stt.py (98 linii)
@@ -70,7 +72,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - web_api/__init__.py (2 linii)
 - web_api/app.py (83 linii) | def create_web_app()
 - web_api/deps.py (42 linii) | class AppContainer; def get_container(); def _extract_token()
-- web_api/routes_chat.py (216 linii) | class ConversationCreatePayload; class ConversationRenamePayload; class ChatStreamPayload
+- web_api/routes_chat.py (224 linii) | class ConversationCreatePayload; class ConversationRenamePayload; class ChatStreamPayload
 - web_api/routes_comfy.py (121 linii) | class ComfyGeneratePayload
 - web_api/routes_domains.py (138 linii) | class DomainCreatePayload; class DomainUpdatePayload; class SettingsUpdatePayload; def _settings_response()
 - web_api/routes_mission.py (150 linii) | class ApprovalResolvePayload; class InboxReplyPayload; def _check_tcp()
