@@ -10,7 +10,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ai_router/base.py (18 linii) | class AIProviderProtocol (is_configured, stream)
 - ai_router/gemini_provider.py (120 linii) | class GeminiProvider (__init__, resolve_model, is_configured, _require_ready, _build_contents, _build_config)
 - ai_router/grok_provider.py (105 linii) | class GrokProvider (__init__, resolve_model, is_configured, _require_ready, _build_messages)
-- ai_router/orchestrator.py (224 linii) | class ExecutionMode; def _build_engineer_system(); def _build_antigravity_engineer_system()
+- ai_router/orchestrator.py (245 linii) | class ExecutionMode; def _build_engineer_system(); def _build_antigravity_engineer_system()
 - ai_router/router.py (106 linii) | class AIRouter (__init__, from_settings, resolve_provider, is_request_configured); def _parse_provider()
 - ai_router/types.py (51 linii) | class AIConfigError; class ProviderName; class TaskRole; class AIMessage; class AIRequest; class AIResponse
 - ios-app/README_XCODE.md (68 linii)
@@ -55,7 +55,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - proto/generate.ps1 (33 linii)
 - tests/conftest.py (61 linii) | class GrpcEnv
 - tests/test_ai_router.py (115 linii) | class _FakeGeminiModels (__init__); class _FakeGrokCompletions (__init__); def _make_router(); def test_no_hardcoded_legacy_model_ids_in_source()
-- tests/test_antigravity_bridge.py (98 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
+- tests/test_antigravity_bridge.py (148 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
 - tests/test_approvals.py (112 linii)
 - tests/test_auth_and_ping.py (39 linii)
 - tests/test_comfy_media.py (46 linii) | def test_build_kiala_chroma_graph_with_and_without_reactor(); def test_build_sdxl_graph(); def test_get_comfy_live_status_mocked()

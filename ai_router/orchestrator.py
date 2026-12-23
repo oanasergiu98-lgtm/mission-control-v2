@@ -38,12 +38,17 @@ def _build_antigravity_engineer_system(domain_name: str, domain_system_prompt: s
         f"Ești un Prompt Engineer expert care scrie comenzi pentru **Antigravity** "
         f"(agent AI autonom care rulează direct pe PC-ul Windows al utilizatorului, poate genera imagini, "
         f"edita/crea proiecte, rula comenzi și controla fișiere).\n"
+        f"Resurse reale pe PC:\n"
+        f"- ComfyUI URL: http://127.0.0.1:8188\n"
+        f"- ComfyUI folder: C:\\AI_Studio\\ComfyUI\n"
+        f"- Workspace proiect: C:\\Users\\Sergiu98\\.gemini\\antigravity\\scratch\\mission-control-v2 "
+        f"(modulul `modules/media/comfy.py` poate trimite workflow-uri cu LoRA în ComfyUI).\n"
         f"Domeniu activ: {domain_name}. Context: {ctx}\n\n"
         "Sarcina ta: transformă cererea scurtă venită de pe telefon într-un prompt complet, explicit și "
         "direct executabil de către Antigravity pe PC.\n"
         "Reguli stricte:\n"
         "- Returnează DOAR promptul final pentru Antigravity (fără introduceri sau ghilimele exterioare).\n"
-        "- Specifică obiectivul clar, pașii concreți, formatul de ieșire și verificarea finală.\n"
+        "- Specifică obiectivul clar, pașii concreți (inclusiv apelarea ComfyUI / `modules/media/comfy.py` când cere poze/LoRA), formatul de ieșire și verificarea finală.\n"
         "- Păstrează limba cererii utilizatorului (engleză doar pentru prompturi foto/video)."
     )
 
@@ -144,7 +149,17 @@ async def stream_orchestrated(
                 yield evt
             return
 
-        if mode == ExecutionMode.DIRECT_GEMINI:
+        if mode == ExecutionMode.DIRECT_GEMINI and full_prompt.lower().startswith("/chat "):
+            clean_chat = full_prompt[6:].strip()
+            async for evt in _run_direct(
+                router, provider=ProviderName.GEMINI, label="Gemini", stage="gemini",
+                mode=mode, prompt=clean_chat, model_override=gemini_model.strip(),
+                system_prompt=sys_prompt, history=history,
+            ):
+                yield evt
+            return
+
+        if mode == ExecutionMode.DIRECT_GEMINI and not use_bridge:
             async for evt in _run_direct(
                 router, provider=ProviderName.GEMINI, label="Gemini", stage="gemini",
                 mode=mode, prompt=full_prompt, model_override=gemini_model.strip(),
@@ -181,18 +196,24 @@ async def stream_orchestrated(
                 yield evt
             return
 
-        # GEMINI_TO_GROK (default on iPhone) and GEMINI_TO_ANTIGRAVITY
+        # GEMINI_TO_GROK (default on iPhone), DIRECT_GEMINI (when bridge active), and GEMINI_TO_ANTIGRAVITY
         if use_bridge:
             yield {"type": "status", "stage": "gemini_engineer", "message": "Gemini optimizează promptul pentru Antigravity..."}
-            gem_resp = await router.generate(AIRequest(
-                prompt=full_prompt, provider=ProviderName.GEMINI, model_override=gemini_model.strip(),
-                system_prompt=_build_antigravity_engineer_system(domain_name, sys_prompt), history=history[-6:],
-            ))
-            opt = gem_resp.text.strip() or full_prompt
-            yield {"type": "optimized_prompt", "text": opt, "model": gem_resp.model}
+            try:
+                gem_resp = await router.generate(AIRequest(
+                    prompt=full_prompt, provider=ProviderName.GEMINI, model_override=gemini_model.strip(),
+                    system_prompt=_build_antigravity_engineer_system(domain_name, sys_prompt), history=history[-6:],
+                ))
+                opt = gem_resp.text.strip() or full_prompt
+                yield {"type": "optimized_prompt", "text": opt, "model": gem_resp.model}
+                label, m_used = "Gemini → Antigravity (PC)", f"{gem_resp.model} → {antigravity_bridge.model}"
+            except Exception as gem_exc:
+                yield {"type": "status", "stage": "antigravity", "message": f"Gemini indisponibil ({str(gem_exc)[:48]}) — trimit direct la Antigravity..."}
+                opt = f"{full_prompt}\n\n[Context PC: ComfyUI http://127.0.0.1:8188, C:\\AI_Studio\\ComfyUI, workspace mission-control-v2]"
+                label, m_used = "Antigravity (PC)", antigravity_bridge.model
             async for evt in _dispatch_antigravity(
                 antigravity_bridge, title=title, optimized_prompt=opt, mode=mode,
-                provider_label="Gemini → Antigravity (PC)", model_used=f"{gem_resp.model} → {antigravity_bridge.model}",
+                provider_label=label, model_used=m_used,
             ):
                 yield evt
             return

@@ -57,6 +57,12 @@ class _FakeGemModels:
             usage_metadata=SimpleNamespace(prompt_token_count=3, candidates_token_count=4),
         )
 
+    async def generate_content_stream(self, model: str, contents, config=None):
+        async def _gen():
+            yield SimpleNamespace(text="PLAIN_GEMINI_OK")
+
+        return _gen()
+
 
 @pytest.mark.asyncio
 async def test_antigravity_bridge_execute_and_parse(tmp_path: Path) -> None:
@@ -95,3 +101,47 @@ async def test_orchestrator_routes_gemini_to_grok_into_antigravity(tmp_path: Pat
     assert opt["text"] == "AG_PROMPT(fa o poza)"
     assert done["provider_label"] == "Gemini → Antigravity (PC)"
     assert done["full_text"] == "Antigravity a executat comanda pe PC."
+
+
+@pytest.mark.asyncio
+async def test_direct_gemini_routes_to_antigravity_and_slash_chat_stays_gemini(tmp_path: Path) -> None:
+    fake_http = _FakeHTTPClient(tmp_path)
+    bridge = AntigravityBridge("127.0.0.1:9999", "csrf-tok", model="flash", brain_dir=tmp_path, client=fake_http)
+    gem_client = SimpleNamespace(aio=SimpleNamespace(models=_FakeGemModels()))
+    router = AIRouter(providers={ProviderName.GEMINI: GeminiProvider("gk", model="test-gem", client=gem_client)})
+
+    ag_events = [
+        e
+        async for e in stream_orchestrated(
+            router,
+            prompt="genereaza 2 poze cu lora in comfy",
+            mode=ExecutionMode.DIRECT_GEMINI,
+            domain_name="Media",
+            domain_system_prompt="Expert ComfyUI",
+            history=[],
+            gemini_model="test-gem",
+            antigravity_bridge=bridge,
+            bridge_enabled=True,
+        )
+    ]
+    ag_done = [e for e in ag_events if e["type"] == "done"][0]
+    assert ag_done["provider_label"] == "Gemini → Antigravity (PC)"
+    assert ag_done["full_text"] == "Antigravity a executat comanda pe PC."
+
+    chat_events = [
+        e
+        async for e in stream_orchestrated(
+            router,
+            prompt="/chat salut",
+            mode=ExecutionMode.DIRECT_GEMINI,
+            domain_name="Media",
+            domain_system_prompt="Expert ComfyUI",
+            history=[],
+            gemini_model="test-gem",
+            antigravity_bridge=bridge,
+            bridge_enabled=True,
+        )
+    ]
+    chat_done = [e for e in chat_events if e["type"] == "done"][0]
+    assert chat_done["provider_label"] == "Gemini"
+    assert chat_done["full_text"] == "PLAIN_GEMINI_OK"
