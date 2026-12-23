@@ -82,7 +82,7 @@ actor PreviewMockTransport: MissionControlTransport {
         CommandReceipt(taskID: taskID, status: .cancelled, message: "Preview cancelled")
     }
 
-    func streamEvents(taskID: String, sessionID: String) -> AsyncThrowingStream<LogEntry, Error> {
+    nonisolated func streamEvents(taskID: String, sessionID: String) -> AsyncThrowingStream<LogEntry, Error> {
         AsyncThrowingStream { continuation in
             continuation.yield(LogEntry(
                 id: UUID().uuidString,
@@ -96,7 +96,7 @@ actor PreviewMockTransport: MissionControlTransport {
         }
     }
 
-    func openControlChannel(
+    nonisolated func openControlChannel(
         outgoing: AsyncStream<ControlClientMessage>
     ) -> AsyncThrowingStream<ControlServerMessage, Error> {
         AsyncThrowingStream { continuation in continuation.finish() }
@@ -119,7 +119,7 @@ actor PreviewMockTransport: MissionControlTransport {
         )
     }
 
-    func streamTelemetry(intervalMS: UInt32) -> AsyncThrowingStream<TelemetryData, Error> {
+    nonisolated func streamTelemetry(intervalMS: UInt32) -> AsyncThrowingStream<TelemetryData, Error> {
         AsyncThrowingStream { continuation in
             Task {
                 if let snap = try? await self.getTelemetry() { continuation.yield(snap) }

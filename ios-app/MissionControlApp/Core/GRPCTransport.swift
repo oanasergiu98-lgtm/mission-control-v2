@@ -1,12 +1,13 @@
 import Foundation
 #if canImport(GRPC) && canImport(SwiftProtobuf)
 import GRPC
+import NIOCore
 import SwiftProtobuf
 
 /// Live gRPC-Swift 1.x transport implementing all 16 MissionControl RPCs over Tailscale/TLS.
 actor GRPCMissionControlTransport: MissionControlTransport {
     private var config: ConnectionConfig
-    private var group: EventLoopGroup?
+    private var group: (any EventLoopGroup)?
     private var channel: GRPCChannel?
     private var client: MCMissionControlAsyncClient?
 
@@ -74,13 +75,15 @@ actor GRPCMissionControlTransport: MissionControlTransport {
         return CommandReceipt(taskID: ack.taskID, status: TaskStatusOption(rawValue: ack.status.rawValue) ?? .cancelled, message: ack.message)
     }
 
-    func streamEvents(taskID: String, sessionID: String) -> AsyncThrowingStream<LogEntry, Error> {
+    nonisolated func streamEvents(taskID: String, sessionID: String) -> AsyncThrowingStream<LogEntry, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
+                    let stub = try await self.ensureClient()
+                    let opts = await self.makeCallOptions()
                     var req = MCStreamEventsRequest()
                     req.taskID = taskID; req.sessionID = sessionID
-                    for try await evt in try ensureClient().streamEvents(req, callOptions: makeCallOptions()) {
+                    for try await evt in stub.streamEvents(req, callOptions: opts) {
                         continuation.yield(GRPCMapping.event(evt))
                     }
                     continuation.finish()
@@ -90,11 +93,13 @@ actor GRPCMissionControlTransport: MissionControlTransport {
         }
     }
 
-    func openControlChannel(outgoing: AsyncStream<ControlClientMessage>) -> AsyncThrowingStream<ControlServerMessage, Error> {
+    nonisolated func openControlChannel(outgoing: AsyncStream<ControlClientMessage>) -> AsyncThrowingStream<ControlServerMessage, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    let bidi = try ensureClient().makeControlChannelCall(callOptions: makeCallOptions())
+                    let stub = try await self.ensureClient()
+                    let opts = await self.makeCallOptions()
+                    let bidi = stub.makeControlChannelCall(callOptions: opts)
                     let writer = Task {
                         for await msg in outgoing {
                             var frame = MCClientFrame()
@@ -135,12 +140,14 @@ actor GRPCMissionControlTransport: MissionControlTransport {
         GRPCMapping.telemetry(try await ensureClient().getTelemetry(MCTelemetryRequest(), callOptions: makeCallOptions()))
     }
 
-    func streamTelemetry(intervalMS: UInt32) -> AsyncThrowingStream<TelemetryData, Error> {
+    nonisolated func streamTelemetry(intervalMS: UInt32) -> AsyncThrowingStream<TelemetryData, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
+                    let stub = try await self.ensureClient()
+                    let opts = await self.makeCallOptions()
                     var req = MCTelemetryStreamRequest(); req.intervalMs = intervalMS
-                    for try await snap in try ensureClient().streamTelemetry(req, callOptions: makeCallOptions()) {
+                    for try await snap in stub.streamTelemetry(req, callOptions: opts) {
                         continuation.yield(GRPCMapping.telemetry(snap))
                     }
                     continuation.finish()
