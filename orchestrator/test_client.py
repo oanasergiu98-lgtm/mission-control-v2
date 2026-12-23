@@ -11,7 +11,10 @@ from orchestrator.generated import mission_control_pb2_grpc as pb_grpc
 
 async def run_smoke_test(host: str | None = None, port: int | None = None, token: str | None = None) -> int:
     settings = get_settings()
-    target = f"{host or settings.grpc_host}:{port or settings.grpc_port}"
+    raw_host = host or settings.grpc_host
+    if host is None and raw_host in ("0.0.0.0", "::"):
+        raw_host = "127.0.0.1"
+    target = f"{raw_host}:{port or settings.grpc_port}"
     auth_token = token if token is not None else settings.grpc_auth_token
     meta = [("authorization", f"Bearer {auth_token}")]
 

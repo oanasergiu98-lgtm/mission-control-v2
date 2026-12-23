@@ -2,8 +2,9 @@
 Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 ------------------------------------------------------------
 - README.md (70 linii)
-- STATE.md (12 linii)
+- STATE.md (14 linii)
 - pyproject.toml (39 linii)
+- start_mission_control.bat (11 linii)
 - .pytest_cache/README.md (9 linii)
 - ai_router/__init__.py (22 linii)
 - ai_router/base.py (18 linii) | class AIProviderProtocol (is_configured, stream)
@@ -42,7 +43,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - orchestrator/rpc_social.py (95 linii) | def post_row_to_proto(); def inbox_row_to_proto()
 - orchestrator/server.py (112 linii) | class ServerRuntime
 - orchestrator/servicer.py (237 linii) | class MissionControlServicer (__init__)
-- orchestrator/test_client.py (80 linii)
+- orchestrator/test_client.py (83 linii)
 - orchestrator/worker.py (223 linii) | def _route_to_role(); def _proto_to_provider(); class TaskWorker (__init__, start)
 - orchestrator/generated/__init__.py (2 linii)
 - orchestrator/generated/mission_control_pb2.py (122 linii)
