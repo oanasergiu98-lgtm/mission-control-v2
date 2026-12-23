@@ -16,7 +16,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ios-app/README_XCODE.md (68 linii)
 - ios-app/MissionControlApp/Resources/Assets.xcassets/Contents.json (7 linii)
 - ios-app/MissionControlApp/Resources/Assets.xcassets/AccentColor.colorset/Contents.json (21 linii)
-- ios-app/MissionControlApp/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json (14 linii)
+- ios-app/MissionControlApp/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json (15 linii)
 - modules/__init__.py (2 linii)
 - modules/media/__init__.py (2 linii)
 - modules/media/comfy_worker.py (172 linii) | def _aspect_dims(); def _safe_json(); def get_comfy_live_status(); def _attach_reactor(); def build_kiala_chroma_graph(); def build_sdxl_graph()
