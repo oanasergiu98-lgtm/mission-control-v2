@@ -9,4 +9,4 @@
 - **Verificat:**
   - `pytest -q`: **35/35 trecute**, `FILES_OVER_250=0` (`orchestrator.py`: 223 linii).
   - **Live E2E (`direct_gemini`):** `gemini-4-helium` optimizează promptul → **Antigravity pe PC (`2b7ee112`) a verificat `C:\AI_Studio\ComfyUI` și `http://127.0.0.1:8188` live** și a răspuns în 29s (`HTTP 200`, `provider_label: "Gemini → Antigravity (PC)"`), cu fallback automat la `429`/`503`.
-- **Următorul pas:** Utilizatorul trimite direct de pe iPhone comanda pentru poze cu LoRA în ComfyUI (merge din orice buton!).
+- **Următorul pas:** Auto-start silențios la logon configurat (`scripts/autostart_mission_control.ps1` + `Startup\MissionControl-AutoStart.lnk`) pentru `:50051`, `:8080`, ComfyUI `:8188` și Antigravity (`Tailscale` Automatic). Utilizatorul poate testa direct din aplicația iPhone Build #5.

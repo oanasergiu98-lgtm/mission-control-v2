@@ -53,6 +53,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - orchestrator/generated/mission_control_pb2.py (122 linii)
 - orchestrator/generated/mission_control_pb2_grpc.py (762 linii)
 - proto/generate.ps1 (33 linii)
+- scripts/autostart_mission_control.ps1 (85 linii)
 - tests/conftest.py (61 linii) | class GrpcEnv
 - tests/test_ai_router.py (115 linii) | class _FakeGeminiModels (__init__); class _FakeGrokCompletions (__init__); def _make_router(); def test_no_hardcoded_legacy_model_ids_in_source()
 - tests/test_antigravity_bridge.py (148 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
