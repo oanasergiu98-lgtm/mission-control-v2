@@ -18,10 +18,9 @@ targets:
     platform: iOS
     sources:
       - path: MissionControlApp
-    info:
-      path: Info.plist
     settings:
       base:
+        INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.missioncontrol.v2
         SWIFT_VERSION: "5.9"
         CODE_SIGNING_ALLOWED: "NO"

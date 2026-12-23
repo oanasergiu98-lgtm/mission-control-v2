@@ -36,7 +36,7 @@ final class AppState {
     init(transport: MissionControlTransport = GRPCMissionControlTransport()) {
         self.transport = transport
         let defaults = UserDefaults.standard
-        self.host = defaults.string(forKey: "mc_host") ?? "100.64.0.1"
+        self.host = defaults.string(forKey: "mc_host") ?? "100.119.182.46"
         let savedPort = defaults.integer(forKey: "mc_port")
         self.port = savedPort > 0 ? savedPort : 50051
         self.useTLS = defaults.bool(forKey: "mc_use_tls")

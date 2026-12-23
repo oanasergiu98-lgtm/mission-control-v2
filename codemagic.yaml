@@ -30,6 +30,7 @@ workflows:
       - name: Generate Xcode project with XcodeGen
         script: |
           xcodegen generate --spec ios-app/project.yml --project ios-app
+          grep -q "NSAllowsArbitraryLoads" ios-app/Info.plist
       - name: Build unsigned iOS app bundle
         script: |
           xcodebuild \

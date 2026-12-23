@@ -9,4 +9,4 @@
 - **Verificat:**
   - `pytest -q`: **32/32 trecute**, zero avertismente.
   - `FILES_OVER_250=0` pe toate fișierele `.py`, `.js` și `.swift`.
-- **Următorul pas:** Push iconiță Prismă 3D (`AppIcon.png` + `favicon.png`) și declanșare **Codemagic Build #4** pentru `.ipa`-ul cu noua iconiță.
+- **Următorul pas:** Fix ATS (`INFOPLIST_FILE: Info.plist` în `project.yml`, guard în `codemagic.yaml`, default host `100.119.182.46`) + declanșare **Codemagic Build #5** pentru `.ipa` cu HTTP `:8080` permis + iconița **Prismă 3D**.
