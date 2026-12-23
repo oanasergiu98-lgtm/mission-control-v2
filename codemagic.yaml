@@ -1,0 +1,54 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build iOS Mission Control (.ipa)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    cache:
+      cache_paths:
+        - $HOME/.local/bin
+    scripts:
+      - name: Install protobuf, swift-protobuf, and xcodegen
+        script: |
+          brew install protobuf swift-protobuf xcodegen
+      - name: Build protoc-gen-grpc-swift 1.24.2 (if not cached)
+        script: |
+          mkdir -p "$HOME/.local/bin"
+          if [ ! -x "$HOME/.local/bin/protoc-gen-grpc-swift" ]; then
+            git clone --depth 1 --branch 1.24.2 https://github.com/grpc/grpc-swift.git /tmp/grpc-swift-1.24.2
+            cd /tmp/grpc-swift-1.24.2
+            swift build -c release --product protoc-gen-grpc-swift
+            cp "$(swift build -c release --show-bin-path)/protoc-gen-grpc-swift" "$HOME/.local/bin/protoc-gen-grpc-swift"
+            chmod +x "$HOME/.local/bin/protoc-gen-grpc-swift"
+          fi
+      - name: Generate Swift gRPC & Protobuf stubs
+        script: |
+          export GRPC_SWIFT_PLUGIN="$HOME/.local/bin/protoc-gen-grpc-swift"
+          chmod +x proto/generate_swift.sh
+          ./proto/generate_swift.sh
+      - name: Generate Xcode project with XcodeGen
+        script: |
+          xcodegen generate --spec ios-app/project.yml --project ios-app
+      - name: Build unsigned iOS app bundle
+        script: |
+          xcodebuild \
+            -project ios-app/MissionControlApp.xcodeproj \
+            -scheme MissionControlApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned .ipa
+        script: |
+          rm -rf build/Payload build/MissionControl-v2-unsigned.ipa
+          mkdir -p build/Payload
+          cp -r build/DerivedData/Build/Products/Release-iphoneos/MissionControlApp.app build/Payload/
+          cd build
+          zip -r -q MissionControl-v2-unsigned.ipa Payload
+    artifacts:
+      - build/MissionControl-v2-unsigned.ipa

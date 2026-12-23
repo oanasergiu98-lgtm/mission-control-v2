@@ -10,10 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 IOS_DIR = ROOT / "ios-app"
 APP_DIR = IOS_DIR / "MissionControlApp"
 CI_WORKFLOW = ROOT / ".github" / "workflows" / "build-ios.yml"
+CODEMAGIC_YAML = ROOT / "codemagic.yaml"
 
 EXPECTED_FILES = [
     ROOT / "proto" / "generate_swift.sh",
     CI_WORKFLOW,
+    CODEMAGIC_YAML,
     IOS_DIR / "Package.swift",
     IOS_DIR / "project.yml",
     IOS_DIR / "Info.plist",
@@ -99,6 +101,10 @@ def test_info_plist_and_cloud_build_workflow() -> None:
     ci = CI_WORKFLOW.read_text(encoding="utf-8")
     for required in ("1.24.2", "generate_swift.sh", "xcodegen", "xcodebuild", "upload-artifact"):
         assert required in ci, f"Missing '{required}' in build-ios.yml"
+
+    cm = CODEMAGIC_YAML.read_text(encoding="utf-8")
+    for required in ("mac_mini_m2", "1.24.2", "generate_swift.sh", "xcodegen", "xcodebuild", "MissionControl-v2-unsigned.ipa"):
+        assert required in cm, f"Missing '{required}' in codemagic.yaml"
 
 
 def test_ios_has_no_hardcoded_legacy_model_ids() -> None:

@@ -2,7 +2,7 @@
 Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 ------------------------------------------------------------
 - README.md (70 linii)
-- STATE.md (14 linii)
+- STATE.md (12 linii)
 - pyproject.toml (39 linii)
 - .pytest_cache/README.md (9 linii)
 - ai_router/__init__.py (22 linii)
@@ -53,7 +53,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - tests/test_approvals.py (112 linii)
 - tests/test_auth_and_ping.py (39 linii)
 - tests/test_comfy_media.py (46 linii) | def test_build_kiala_chroma_graph_with_and_without_reactor(); def test_build_sdxl_graph(); def test_get_comfy_live_status_mocked()
-- tests/test_ios_app_structure.py (111 linii) | def _extract_proto_rpcs(); def _strip_strings_and_comments(); def test_ios_expected_files_exist(); def test_swift_files_modular_and_balanced(); def test_ios_security_and_observable_markers(); def test_grpc_mapping_and_transport_contract(); def test_info_plist_and_cloud_build_workflow(); def test_ios_has_no_hardcoded_legacy_model_ids()
+- tests/test_ios_app_structure.py (117 linii) | def _extract_proto_rpcs(); def _strip_strings_and_comments(); def test_ios_expected_files_exist(); def test_swift_files_modular_and_balanced(); def test_ios_security_and_observable_markers(); def test_grpc_mapping_and_transport_contract(); def test_info_plist_and_cloud_build_workflow(); def test_ios_has_no_hardcoded_legacy_model_ids()
 - tests/test_pc_and_stt.py (98 linii)
 - tests/test_queue_and_stream.py (83 linii)
 - tests/test_social_and_inbox.py (112 linii) | def _settings_for(); def test_social_publishers_dry_run_and_missing_file(); def test_fanvue_pkce_oauth_url()
