@@ -97,6 +97,12 @@ class AntigravityBridge:
         data = await self._post("GetConversation", {"conversationId": conversation_id})
         return data.get("conversation") or data
 
+    async def archive_conversation(self, conversation_id: str) -> None:
+        await self._post(
+            "UpdateConversation",
+            {"conversationId": conversation_id, "annotations": {"archived": True}},
+        )
+
     def read_last_reply(self, conversation_id: str) -> str:
         log_path = self.brain_dir / conversation_id / ".system_generated" / "logs" / "transcript.jsonl"
         if not log_path.exists():
@@ -131,6 +137,7 @@ class AntigravityBridge:
         tags: list[str] | None = None,
         poll_interval: float = 2.0,
         timeout_sec: float = 180.0,
+        auto_archive: bool = True,
     ) -> AsyncIterator[dict[str, Any]]:
         """Create an Antigravity conversation and yield progress + final reply events."""
         cid = await self.create_conversation(title=title, prompt=prompt, tags=tags)
@@ -158,6 +165,11 @@ class AntigravityBridge:
                     }
             reply = self.read_last_reply(cid)
             if state == "RUN_STATE_IDLE" and reply:
+                if auto_archive:
+                    try:
+                        await self.archive_conversation(cid)
+                    except Exception:
+                        pass
                 yield {"type": "delta", "text": reply}
                 yield {"type": "bridge_done", "text": reply, "antigravity_conversation_id": cid}
                 return

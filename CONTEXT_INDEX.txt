@@ -10,7 +10,8 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ai_router/base.py (18 linii) | class AIProviderProtocol (is_configured, stream)
 - ai_router/gemini_provider.py (120 linii) | class GeminiProvider (__init__, resolve_model, is_configured, _require_ready, _build_contents, _build_config)
 - ai_router/grok_provider.py (105 linii) | class GrokProvider (__init__, resolve_model, is_configured, _require_ready, _build_messages)
-- ai_router/orchestrator.py (245 linii) | class ExecutionMode; def _build_engineer_system(); def _build_antigravity_engineer_system()
+- ai_router/orchestrator.py (231 linii) | class ExecutionMode; def _with_chat_memory()
+- ai_router/prompts.py (39 linii) | def _build_engineer_system(); def _build_antigravity_engineer_system()
 - ai_router/router.py (106 linii) | class AIRouter (__init__, from_settings, resolve_provider, is_request_configured); def _parse_provider()
 - ai_router/types.py (51 linii) | class AIConfigError; class ProviderName; class TaskRole; class AIMessage; class AIRequest; class AIResponse
 - ios-app/README_XCODE.md (68 linii)
@@ -18,7 +19,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - ios-app/MissionControlApp/Resources/Assets.xcassets/AccentColor.colorset/Contents.json (21 linii)
 - ios-app/MissionControlApp/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json (15 linii)
 - modules/__init__.py (2 linii)
-- modules/antigravity_bridge.py (177 linii) | class AntigravityBridge (__init__, configured, from_env, _headers, _url, read_last_reply)
+- modules/antigravity_bridge.py (189 linii) | class AntigravityBridge (__init__, configured, from_env, _headers, _url, read_last_reply)
 - modules/media/__init__.py (2 linii)
 - modules/media/comfy_worker.py (172 linii) | def _aspect_dims(); def _safe_json(); def get_comfy_live_status(); def _attach_reactor(); def build_kiala_chroma_graph(); def build_sdxl_graph()
 - modules/pc/__init__.py (2 linii)
@@ -38,7 +39,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - orchestrator/auth.py (76 linii) | def _extract_bearer_token(); def _build_abort_handler(); class BearerTokenInterceptor (__init__)
 - orchestrator/config.py (100 linii) | class Settings; def save_env_settings(); def get_settings()
 - orchestrator/db.py (247 linii) | def now_ms(); class Database (__init__, _db)
-- orchestrator/db_chat.py (211 linii) | def _group_label(); def _parse_domain()
+- orchestrator/db_chat.py (221 linii) | def _group_label(); def _parse_domain()
 - orchestrator/db_chat_seed.py (59 linii)
 - orchestrator/db_social.py (122 linii)
 - orchestrator/event_bus.py (120 linii) | def event_dict_to_proto(); def approval_dict_to_proto(); class EventBus (__init__)
@@ -56,7 +57,7 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - scripts/autostart_mission_control.ps1 (85 linii)
 - tests/conftest.py (61 linii) | class GrpcEnv
 - tests/test_ai_router.py (115 linii) | class _FakeGeminiModels (__init__); class _FakeGrokCompletions (__init__); def _make_router(); def test_no_hardcoded_legacy_model_ids_in_source()
-- tests/test_antigravity_bridge.py (148 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
+- tests/test_antigravity_bridge.py (160 linii) | class _FakeResponse (__init__, raise_for_status, json); class _FakeHTTPClient (__init__); def json_dumps(); class _FakeGemModels
 - tests/test_approvals.py (112 linii)
 - tests/test_auth_and_ping.py (39 linii)
 - tests/test_comfy_media.py (46 linii) | def test_build_kiala_chroma_graph_with_and_without_reactor(); def test_build_sdxl_graph(); def test_get_comfy_live_status_mocked()
@@ -65,16 +66,23 @@ Root: C:\Users\Sergiu98\.gemini\antigravity\scratch\mission-control-v2
 - tests/test_queue_and_stream.py (83 linii)
 - tests/test_social_and_inbox.py (112 linii) | def _settings_for(); def test_social_publishers_dry_run_and_missing_file(); def test_fanvue_pkce_oauth_url()
 - tests/test_web_gemini_ui.py (154 linii) | class _FakeGeminiModels; class _FakeGrokCompletions (__init__); def _parse_sse(); def _build_client(); def test_web_ui_auth_and_domains_and_settings(); def test_conversations_crud_and_three_mode_sse_streaming(); def test_missing_api_keys_return_clean_sse_error_and_telemetry_ok()
+- tests/test_web_upgrades.py (146 linii) | class _FakeGeminiModels; class _FakeGrokCompletions; def _make_client(); def test_orchestrator_prompt_references_comfy_worker(); def test_domain_crud_and_bridge_settings(); def test_bypass_bridge_keeps_chat_direct_and_stt_upload(); def test_comfy_studio_gallery_and_diagnostics()
 - web_api/__init__.py (2 linii)
-- web_api/app.py (81 linii) | def create_web_app()
+- web_api/app.py (83 linii) | def create_web_app()
 - web_api/deps.py (42 linii) | class AppContainer; def get_container(); def _extract_token()
-- web_api/routes_chat.py (181 linii) | class ConversationCreatePayload; class ConversationRenamePayload; class ChatStreamPayload
-- web_api/routes_domains.py (115 linii) | class DomainCreatePayload; class DomainUpdatePayload; class SettingsUpdatePayload
-- web_api/routes_mission.py (85 linii) | class ApprovalResolvePayload
-- web_ui/js/api.js (80 linii)
-- web_ui/js/app.js (218 linii)
-- web_ui/js/chat.js (122 linii)
-- web_ui/js/mission.js (100 linii)
-- web_ui/js/settings.js (120 linii)
-- web_ui/js/sidebar.js (91 linii)
-- web_ui/js/ui_helpers.js (29 linii)
+- web_api/routes_chat.py (216 linii) | class ConversationCreatePayload; class ConversationRenamePayload; class ChatStreamPayload
+- web_api/routes_comfy.py (121 linii) | class ComfyGeneratePayload
+- web_api/routes_domains.py (138 linii) | class DomainCreatePayload; class DomainUpdatePayload; class SettingsUpdatePayload; def _settings_response()
+- web_api/routes_mission.py (150 linii) | class ApprovalResolvePayload; class InboxReplyPayload; def _check_tcp()
+- web_ui/js/api.js (93 linii)
+- web_ui/js/app.js (232 linii)
+- web_ui/js/chat.js (153 linii)
+- web_ui/js/chat_stream.js (90 linii)
+- web_ui/js/domain_modal.js (109 linii)
+- web_ui/js/mission.js (167 linii)
+- web_ui/js/mission_comfy.js (151 linii)
+- web_ui/js/mission_social.js (135 linii)
+- web_ui/js/settings.js (135 linii)
+- web_ui/js/sidebar.js (109 linii)
+- web_ui/js/ui_helpers.js (39 linii)
+- web_ui/js/voice.js (73 linii)

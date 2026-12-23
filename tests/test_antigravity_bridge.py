@@ -9,6 +9,7 @@ import pytest
 from ai_router import AIRouter, ProviderName
 from ai_router.gemini_provider import GeminiProvider
 from ai_router.orchestrator import ExecutionMode, stream_orchestrated
+from ai_router.types import AIMessage
 from modules.antigravity_bridge import AntigravityBridge
 
 
@@ -42,6 +43,8 @@ class _FakeHTTPClient:
                 "\n".join(json_dumps(e) for e in entries) + "\n", encoding="utf-8"
             )
             return _FakeResponse({"conversation": {"id": cid}})
+        if url.endswith("/UpdateConversation"):
+            return _FakeResponse({"conversation": {"id": json.get("conversationId", "")}})
         return _FakeResponse({"conversation": {"id": "ag_conv_123456", "state": {"runState": "RUN_STATE_IDLE"}}})
 
 
@@ -73,6 +76,9 @@ async def test_antigravity_bridge_execute_and_parse(tmp_path: Path) -> None:
     assert done["text"] == "Antigravity a executat comanda pe PC."
     assert done["antigravity_conversation_id"] == "ag_conv_123456"
     assert any(u.endswith("/CreateConversation") for u, _ in fake_http.calls)
+    archive_calls = [body for u, body in fake_http.calls if u.endswith("/UpdateConversation")]
+    assert len(archive_calls) == 1
+    assert archive_calls[0]["annotations"]["archived"] is True
 
 
 @pytest.mark.asyncio
@@ -118,7 +124,10 @@ async def test_direct_gemini_routes_to_antigravity_and_slash_chat_stays_gemini(t
             mode=ExecutionMode.DIRECT_GEMINI,
             domain_name="Media",
             domain_system_prompt="Expert ComfyUI",
-            history=[],
+            history=[
+                AIMessage(role="user", content="foloseste LoRA portret"),
+                AIMessage(role="assistant", content="Am notat LoRA portret."),
+            ],
             gemini_model="test-gem",
             antigravity_bridge=bridge,
             bridge_enabled=True,
@@ -127,6 +136,9 @@ async def test_direct_gemini_routes_to_antigravity_and_slash_chat_stays_gemini(t
     ag_done = [e for e in ag_events if e["type"] == "done"][0]
     assert ag_done["provider_label"] == "Gemini → Antigravity (PC)"
     assert ag_done["full_text"] == "Antigravity a executat comanda pe PC."
+    sent_prompt = [b["prompt"][0]["text"] for u, b in fake_http.calls if u.endswith("/CreateConversation")][0]
+    assert "foloseste LoRA portret" in sent_prompt
+    assert "Istoric conversație continuă" in sent_prompt
 
     chat_events = [
         e
