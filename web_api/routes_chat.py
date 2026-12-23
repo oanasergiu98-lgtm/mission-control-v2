@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from ai_router.orchestrator import ExecutionMode, stream_orchestrated
 from ai_router.types import AIMessage
+from modules.antigravity_bridge import AntigravityBridge
 from orchestrator import db_chat
 from web_api.deps import get_container, require_web_auth
 
@@ -142,6 +143,7 @@ async def api_chat_stream(
     async def _event_gen():
         init_evt = {"type": "meta", "conversation": conv, "mode": payload.mode.value}
         yield f"data: {json.dumps(init_evt, ensure_ascii=False)}\n\n"
+        bridge = AntigravityBridge.from_env(model=container.settings.antigravity_model)
         async for evt in stream_orchestrated(
             container.ai_router,
             prompt=prompt,
@@ -152,6 +154,8 @@ async def api_chat_stream(
             gemini_model=container.settings.gemini_model,
             grok_model=container.settings.xai_model,
             attachments_note=attach_note,
+            antigravity_bridge=bridge,
+            bridge_enabled=container.settings.antigravity_bridge_enabled,
         ):
             if evt.get("type") == "done":
                 saved = await db_chat.add_message(

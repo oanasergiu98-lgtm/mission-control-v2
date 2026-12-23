@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     ai_route_social_provider: str = "grok"
     ai_route_default_provider: str = "gemini"
 
+    # Local Antigravity PC Bridge
+    antigravity_bridge_enabled: bool = False
+    antigravity_model: str = "flash"
+
     # PC Control & Local Media (ComfyUI)
     comfyui_url: str = "http://127.0.0.1:8188"
     comfyui_dir: str = r"C:\AI_Studio\ComfyUI"
