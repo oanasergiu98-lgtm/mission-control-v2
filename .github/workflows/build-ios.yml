@@ -1,0 +1,78 @@
+name: Build iOS Mission Control (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "proto/**"
+      - "ios-app/**"
+      - ".github/workflows/build-ios.yml"
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install protobuf, swift-protobuf, and xcodegen
+        run: brew install protobuf swift-protobuf xcodegen
+
+      - name: Cache protoc-gen-grpc-swift 1.24.2
+        id: cache-grpc-plugin
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/protoc-gen-grpc-swift
+          key: protoc-gen-grpc-swift-1.24.2-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Build protoc-gen-grpc-swift 1.24.2 (if not cached)
+        if: steps.cache-grpc-plugin.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/bin
+          git clone --depth 1 --branch 1.24.2 https://github.com/grpc/grpc-swift.git /tmp/grpc-swift-1.24.2
+          cd /tmp/grpc-swift-1.24.2
+          swift build -c release --product protoc-gen-grpc-swift
+          cp "$(swift build -c release --show-bin-path)/protoc-gen-grpc-swift" ~/.local/bin/protoc-gen-grpc-swift
+          chmod +x ~/.local/bin/protoc-gen-grpc-swift
+
+      - name: Generate Swift gRPC & Protobuf stubs
+        env:
+          GRPC_SWIFT_PLUGIN: ${{ env.HOME }}/.local/bin/protoc-gen-grpc-swift
+        run: |
+          chmod +x proto/generate_swift.sh
+          ./proto/generate_swift.sh
+
+      - name: Generate Xcode project with XcodeGen
+        run: xcodegen generate --spec ios-app/project.yml --project ios-app
+
+      - name: Build unsigned iOS app bundle
+        run: |
+          xcodebuild \
+            -project ios-app/MissionControlApp.xcodeproj \
+            -scheme MissionControlApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          rm -rf build/Payload build/MissionControl-v2-unsigned.ipa
+          mkdir -p build/Payload
+          cp -r build/DerivedData/Build/Products/Release-iphoneos/MissionControlApp.app build/Payload/
+          cd build
+          zip -r -q MissionControl-v2-unsigned.ipa Payload
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MissionControl-v2-unsigned-ipa
+          path: build/MissionControl-v2-unsigned.ipa
+          retention-days: 30

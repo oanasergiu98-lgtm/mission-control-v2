@@ -1,0 +1,393 @@
+syntax = "proto3";
+
+package missioncontrol.v2;
+
+option swift_prefix = "MC";
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum TaskStatus {
+  TASK_STATUS_UNSPECIFIED = 0;
+  TASK_STATUS_PENDING = 1;
+  TASK_STATUS_QUEUED = 2;
+  TASK_STATUS_RUNNING = 3;
+  TASK_STATUS_AWAITING_APPROVAL = 4;
+  TASK_STATUS_DONE = 5;
+  TASK_STATUS_ERROR = 6;
+  TASK_STATUS_CANCELLED = 7;
+}
+
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_DEBUG = 1;
+  LOG_LEVEL_INFO = 2;
+  LOG_LEVEL_WARNING = 3;
+  LOG_LEVEL_ERROR = 4;
+}
+
+enum AIProvider {
+  AI_PROVIDER_AUTO = 0;
+  AI_PROVIDER_GEMINI = 1;
+  AI_PROVIDER_GROK = 2;
+}
+
+enum TaskRoute {
+  TASK_ROUTE_AUTO = 0;
+  TASK_ROUTE_ARCHITECTURE = 1;  // Implicit Gemini
+  TASK_ROUTE_SOCIAL = 2;        // Implicit Grok
+  TASK_ROUTE_MEDIA = 3;         // Coadă Redis -> GPU / ComfyUI
+  TASK_ROUTE_PC_CONTROL = 4;
+  TASK_ROUTE_INBOX = 5;
+  TASK_ROUTE_COUNCIL = 6;       // Grok <-> Gemini -> Execuție
+}
+
+enum SocialPlatform {
+  SOCIAL_PLATFORM_UNSPECIFIED = 0;
+  SOCIAL_PLATFORM_INSTAGRAM = 1;
+  SOCIAL_PLATFORM_TIKTOK = 2;
+  SOCIAL_PLATFORM_FANVUE = 3;
+  SOCIAL_PLATFORM_ALL = 4;
+}
+
+enum ApprovalStatus {
+  APPROVAL_STATUS_UNSPECIFIED = 0;
+  APPROVAL_STATUS_PENDING = 1;
+  APPROVAL_STATUS_APPROVED = 2;
+  APPROVAL_STATUS_REJECTED = 3;
+  APPROVAL_STATUS_EXPIRED = 4;
+}
+
+enum ApprovalDecision {
+  APPROVAL_DECISION_UNSPECIFIED = 0;
+  APPROVAL_DECISION_APPROVE = 1;
+  APPROVAL_DECISION_EDIT_AND_APPROVE = 2;
+  APPROVAL_DECISION_REJECT = 3;
+}
+
+enum PCActionType {
+  PC_ACTION_UNSPECIFIED = 0;
+  PC_ACTION_LOCK_SCREEN = 1;
+  PC_ACTION_COMFY_START = 2;
+  PC_ACTION_COMFY_INTERRUPT = 3;
+  PC_ACTION_COMFY_FREE_VRAM = 4;
+  PC_ACTION_KEY_PRESS = 5;
+  PC_ACTION_CLICK = 6;
+  PC_ACTION_TYPE_TEXT = 7;
+  PC_ACTION_RUN_SHELL = 8;
+}
+
+// ============================================================================
+// SERVICE
+// ============================================================================
+
+service MissionControl {
+  // 1. Health & conectivitate
+  rpc Ping(PingRequest) returns (PingResponse);
+
+  // 2. Comenzi & Streaming live
+  rpc SendCommand(CommandRequest) returns (CommandAck);
+  rpc CancelTask(CancelTaskRequest) returns (CommandAck);
+  rpc StreamEvents(StreamEventsRequest) returns (stream MissionEvent);
+
+  // 3. Canal bidirecțional principal pentru clientul iOS (comenzi + live events)
+  rpc ControlChannel(stream ClientFrame) returns (stream ServerFrame);
+
+  // 4. Telemetrie RTX & Control PC
+  rpc GetTelemetry(TelemetryRequest) returns (TelemetrySnapshot);
+  rpc StreamTelemetry(TelemetryStreamRequest) returns (stream TelemetrySnapshot);
+  rpc CaptureScreenshot(ScreenshotRequest) returns (stream ScreenshotChunk);
+  rpc ExecutePCAction(PCActionRequest) returns (PCActionResponse);
+
+  // 5. Dictare vocală (STT) prin client-streaming audio
+  rpc TranscribeAudio(stream AudioChunk) returns (TranscribeResponse);
+
+  // 6. Aprobări Human-in-the-Loop (postări social, comenzi sensibile)
+  rpc ListApprovals(ListApprovalsRequest) returns (ListApprovalsResponse);
+  rpc ResolveApproval(ResolveApprovalRequest) returns (ApprovalItem);
+
+  // 7. Social Media & Inbox (Instagram, TikTok, Fanvue)
+  rpc ListPosts(ListPostsRequest) returns (ListPostsResponse);
+  rpc SyncInbox(SyncInboxRequest) returns (SyncInboxResponse);
+  rpc ListInbox(ListInboxRequest) returns (ListInboxResponse);
+  rpc ReplyInbox(ReplyInboxRequest) returns (ReplyInboxResponse);
+}
+
+// ============================================================================
+// HEALTH & COMMANDS
+// ============================================================================
+
+message PingRequest {
+  string client_id = 1;
+  int64 client_timestamp_ms = 2;
+}
+
+message PingResponse {
+  bool ok = 1;
+  string server_version = 2;
+  int64 server_timestamp_ms = 3;
+  bool redis_connected = 4;
+  bool sqlite_connected = 5;
+  string active_gemini_model = 6;
+  string active_grok_model = 7;
+}
+
+message CommandRequest {
+  string task_id = 1;                 // Opțional; generat de server dacă e gol
+  string session_id = 2;
+  string text = 3;
+  TaskRoute route = 4;
+  AIProvider provider = 5;
+  string model_override = 6;          // Opțional; dacă e gol folosește modelul din .env
+  repeated string attachment_paths = 7;
+  bool require_approval = 8;
+}
+
+message CommandAck {
+  string task_id = 1;
+  TaskStatus status = 2;
+  string message = 3;
+  int64 timestamp_ms = 4;
+}
+
+message CancelTaskRequest {
+  string task_id = 1;
+}
+
+message StreamEventsRequest {
+  string task_id = 1;                 // Gol = toate evenimentele globale
+  string session_id = 2;
+  int64 since_timestamp_ms = 3;
+}
+
+message MissionEvent {
+  string event_id = 1;
+  string task_id = 2;
+  string session_id = 3;
+  TaskStatus status = 4;
+  LogLevel level = 5;
+  string source = 6;                  // ex: "orchestrator", "ai_router:gemini", "worker:comfy"
+  string message = 7;
+  string token_delta = 8;             // Pentru streaming incremental de text AI
+  string payload_json = 9;            // Date structurate opționale (ex: approval_id, output_path)
+  int64 timestamp_ms = 10;
+}
+
+// ============================================================================
+// BIDIRECTIONAL STREAM FRAMES
+// ============================================================================
+
+message ClientFrame {
+  oneof payload {
+    PingRequest ping = 1;
+    CommandRequest command = 2;
+    CancelTaskRequest cancel = 3;
+    ResolveApprovalRequest resolve_approval = 4;
+    PCActionRequest pc_action = 5;
+  }
+}
+
+message ServerFrame {
+  oneof payload {
+    PingResponse pong = 1;
+    CommandAck ack = 2;
+    MissionEvent event = 3;
+    TelemetrySnapshot telemetry = 4;
+    ApprovalItem approval_update = 5;
+  }
+}
+
+// ============================================================================
+// PC TELEMETRY, SCREENSHOTS & CONTROL
+// ============================================================================
+
+message TelemetryRequest {}
+
+message TelemetryStreamRequest {
+  uint32 interval_ms = 1;             // ex: 2000 ms (minim 500 ms)
+}
+
+message GpuTelemetry {
+  bool available = 1;
+  string name = 2;
+  uint32 utilization_pct = 3;
+  uint32 vram_used_mb = 4;
+  uint32 vram_total_mb = 5;
+  uint32 temperature_c = 6;
+}
+
+message ComfyStatus {
+  bool online = 1;
+  uint32 running_count = 2;
+  uint32 pending_count = 3;
+  string url = 4;
+}
+
+message TelemetrySnapshot {
+  string hostname = 1;
+  double ram_used_gb = 2;
+  double ram_total_gb = 3;
+  uint32 ram_percent = 4;
+  double disk_free_gb = 5;
+  double disk_total_gb = 6;
+  GpuTelemetry gpu = 7;
+  ComfyStatus comfyui = 8;
+  string lan_ip = 9;
+  string tailscale_ip = 10;
+  uint32 redis_queue_depth = 11;
+  int64 timestamp_ms = 12;
+}
+
+message ScreenshotRequest {
+  uint32 monitor_index = 1;           // 0 = monitor principal
+  uint32 jpeg_quality = 2;            // 1..100 (implicit 75)
+  uint32 max_width = 3;               // Redimensionare opțională pt. bandă mobilă
+}
+
+message ScreenshotChunk {
+  bytes data = 1;
+  uint32 chunk_index = 2;
+  bool is_last = 3;
+  string mime_type = 4;               // "image/jpeg"
+  uint32 width = 5;
+  uint32 height = 6;
+  int64 timestamp_ms = 7;
+}
+
+message PCActionRequest {
+  PCActionType action = 1;
+  string argument = 2;                // ex: cheie virtuală, text de tastat sau comandă shell
+  int32 x = 3;                        // Coordonate click opționale
+  int32 y = 4;
+}
+
+message PCActionResponse {
+  bool ok = 1;
+  string output = 2;
+  string error = 3;
+  string approval_id = 4;             // Completat dacă acțiunea necesită aprobare manuală
+}
+
+// ============================================================================
+// VOICE DICTATION (STT)
+// ============================================================================
+
+message AudioChunk {
+  bytes data = 1;
+  string mime_type = 2;               // ex: "audio/mp4", "audio/m4a", "audio/wav"
+  string language_hint = 3;           // ex: "ro", "en"
+  bool auto_dispatch = 4;             // Dacă true, trimite direct textul transcris ca CommandRequest
+  string session_id = 5;
+}
+
+message TranscribeResponse {
+  bool ok = 1;
+  string text = 2;
+  string dispatched_task_id = 3;
+  string error = 4;
+}
+
+// ============================================================================
+// HUMAN-IN-THE-LOOP APPROVALS
+// ============================================================================
+
+message ApprovalItem {
+  string approval_id = 1;
+  string task_id = 2;
+  string kind = 3;                    // ex: "social_post", "shell_command", "inbox_reply"
+  SocialPlatform platform = 4;
+  string summary = 5;
+  string payload_json = 6;            // Caption, media_paths, schedule_at etc.
+  repeated string preview_media_paths = 7;
+  ApprovalStatus status = 8;
+  int64 created_at_ms = 9;
+  int64 resolved_at_ms = 10;
+}
+
+message ListApprovalsRequest {
+  ApprovalStatus status_filter = 1;
+  uint32 limit = 2;
+}
+
+message ListApprovalsResponse {
+  repeated ApprovalItem items = 1;
+}
+
+message ResolveApprovalRequest {
+  string approval_id = 1;
+  ApprovalDecision decision = 2;
+  string edited_payload_json = 3;     // Folosit la EDIT_AND_APPROVE
+  string note = 4;
+}
+
+// ============================================================================
+// SOCIAL MEDIA & INBOX
+// ============================================================================
+
+message SocialPost {
+  string post_id = 1;
+  SocialPlatform platform = 2;
+  string post_type = 3;               // "photo", "reel", "story", "carousel"
+  string caption = 4;
+  repeated string media_paths = 5;
+  string status = 6;                  // "draft", "scheduled", "publishing", "published", "failed"
+  string scheduled_at_iso = 7;
+  string remote_id = 8;
+  string error_message = 9;
+}
+
+message ListPostsRequest {
+  SocialPlatform platform = 1;
+  uint32 limit = 2;
+}
+
+message ListPostsResponse {
+  repeated SocialPost posts = 1;
+}
+
+message InboxItem {
+  string item_id = 1;
+  SocialPlatform platform = 2;
+  string item_type = 3;               // "comment", "dm", "chat"
+  string sender_name = 4;
+  string incoming_text = 5;
+  string context_text = 6;
+  string draft_reply = 7;
+  string status = 8;                  // "pending", "replied", "ignored"
+  int64 created_at_ms = 9;
+}
+
+message SyncInboxRequest {
+  SocialPlatform platform = 1;
+}
+
+message SyncInboxResponse {
+  uint32 fetched_count = 1;
+  uint32 new_count = 2;
+  repeated string errors = 3;
+}
+
+message ListInboxRequest {
+  SocialPlatform platform = 1;
+  string status_filter = 2;
+  uint32 limit = 3;
+}
+
+message ListInboxResponse {
+  repeated InboxItem items = 1;
+}
+
+message ReplyInboxRequest {
+  string item_id = 1;                 // Gol + reply_all=true => răspunde la toate pending
+  bool reply_all = 2;
+  SocialPlatform platform = 3;
+  string custom_reply_text = 4;       // Dacă e gol, generează draft prin ai_router
+  bool auto_send = 5;
+}
+
+message ReplyInboxResponse {
+  bool ok = 1;
+  uint32 processed_count = 2;
+  repeated string errors = 3;
+}
